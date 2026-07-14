@@ -11,3 +11,4 @@
 
 ## 在线使用
 
+https://shitlime.github.io/HtmlQRCode
