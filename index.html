@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="MuGuiLin, 沐枫, https://github.com/MuGuiLin" />
+    <meta name="keywords" content="MuGuiLin, 沐枫, 前端, Web前端, Web全栈, 人工智能, 前端工程师, AI应用开发、网站开发, Ai Agent搭建, H5开发, Ai智能体开发、 APP开发, 小程序, Python, LangChain" />
+    <title>二维码：生成、扫描、识别</title>
+    <link rel="stylesheet" href="./css/base.css" />
+</head>
+
+<body>
+    <div class="page-shell">
+        <menu class="menu" id="menu" aria-label="QR code mode switch">
+            <nav class="active">生成二维码</nav>
+            <nav>识别二维码</nav>
+        </menu>
+
+        <main class="main">
+            <aside class="create panel">
+                <div class="panel__header">
+                    <p class="panel__label">Create</p>
+                    <h2>生成二维码</h2>
+                    <p>将内容填入下方，点击按钮后即时生成，适合网址、短文本、联系方式等。</p>
+                </div>
+
+                <div class="form-row">
+                    <textarea id="code" rows="1" placeholder="请输入要生成二维码的内容!"></textarea>
+                    <input type="button" value="立即生成" id="create" />
+                    <input type="button" value="点击下载" id="download" />
+                </div>
+
+                <div class="style-section">
+                    <p class="style-section__label">样式预设</p>
+                    <div class="style-picker" id="stylePicker">
+                        <div class="style-card active" data-preset="classic">
+                            <div class="style-card__colors">
+                                <span style="background:#000000"></span>
+                                <span style="background:#ffffff"></span>
+                            </div>
+                            <span class="style-card__name">经典黑白</span>
+                        </div>
+                        <div class="style-card" data-preset="ocean">
+                            <div class="style-card__colors">
+                                <span style="background:#1677ff"></span>
+                                <span style="background:#0f5fd1"></span>
+                            </div>
+                            <span class="style-card__name">海洋蓝</span>
+                        </div>
+                        <div class="style-card" data-preset="rose">
+                            <div class="style-card__colors">
+                                <span style="background:#e74c8b"></span>
+                                <span style="background:#c4156a"></span>
+                            </div>
+                            <span class="style-card__name">玫瑰红</span>
+                        </div>
+                        <div class="style-card" data-preset="forest">
+                            <div class="style-card__colors">
+                                <span style="background:#27ae60"></span>
+                                <span style="background:#1e8449"></span>
+                            </div>
+                            <span class="style-card__name">森林绿</span>
+                        </div>
+                        <div class="style-card" data-preset="dark">
+                            <div class="style-card__colors">
+                                <span style="background:#e8e8e8"></span>
+                                <span style="background:#1a1a2e"></span>
+                            </div>
+                            <span class="style-card__name">暗夜模式</span>
+                        </div>
+                        <div class="style-card" data-preset="sunset">
+                            <div class="style-card__colors">
+                                <span style="background:#f5a402"></span>
+                                <span style="background:#d35400"></span>
+                            </div>
+                            <span class="style-card__name">渐变橙</span>
+                        </div>
+                        <div class="style-card" data-preset="bluepurple">
+                            <div class="style-card__colors">
+                                <span style="background:linear-gradient(135deg, #1677ff, #722ed1)"></span>
+                                <span style="background:#722ed1"></span>
+                            </div>
+                            <span class="style-card__name">蓝紫渐变</span>
+                        </div>
+                    </div>
+
+                    <div class="style-custom">
+                        <div class="style-custom__item">
+                            <label for="dotColor">点颜色</label>
+                            <input type="color" id="dotColor" value="#000000" />
+                        </div>
+                        <div class="style-custom__item">
+                            <label for="cornerColor">角标颜色</label>
+                            <input type="color" id="cornerColor" value="#000000" />
+                        </div>
+                        <div class="style-custom__item">
+                            <label for="bgColor">背景色</label>
+                            <input type="color" id="bgColor" value="#ffffff" />
+                        </div>
+                        <div class="style-custom__item">
+                            <label for="dotShape">点形状</label>
+                            <select id="dotShape">
+                                <option value="extra-rounded" selected>圆角</option>
+                                <option value="rounded">圆点</option>
+                                <option value="square">方块</option>
+                                <option value="diamond">菱形</option>
+                                <option value="classy">优雅</option>
+                                <option value="classy-rounded">优雅圆角</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="qrcode-wrap">
+                    <div class="qrcode" id="qrcode">
+                        <svg class="qrcode-placeholder" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="200" height="200" rx="12" fill="#f0f2f5"/>
+                            <rect x="56" y="56" width="36" height="36" rx="4" stroke="#c0c5cf" stroke-width="3" fill="none"/>
+                            <rect x="64" y="64" width="20" height="20" rx="2" fill="#c0c5cf"/>
+                            <rect x="108" y="56" width="36" height="36" rx="4" stroke="#c0c5cf" stroke-width="3" fill="none"/>
+                            <rect x="116" y="64" width="20" height="20" rx="2" fill="#c0c5cf"/>
+                            <rect x="56" y="108" width="36" height="36" rx="4" stroke="#c0c5cf" stroke-width="3" fill="none"/>
+                            <rect x="64" y="116" width="20" height="20" rx="2" fill="#c0c5cf"/>
+                            <rect x="100" y="100" width="8" height="8" rx="1" fill="#c0c5cf"/>
+                            <rect x="116" y="100" width="8" height="8" rx="1" fill="#c0c5cf"/>
+                            <rect x="100" y="116" width="8" height="8" rx="1" fill="#c0c5cf"/>
+                            <rect x="132" y="116" width="8" height="8" rx="1" fill="#c0c5cf"/>
+                            <rect x="100" y="132" width="8" height="8" rx="1" fill="#c0c5cf"/>
+                            <rect x="116" y="132" width="8" height="8" rx="1" fill="#c0c5cf"/>
+                            <rect x="132" y="132" width="8" height="8" rx="1" fill="#c0c5cf"/>
+                        </svg>
+                    </div>
+                </div>
+            </aside>
+
+            <aside class="reader panel">
+                <div class="panel__header">
+                    <p class="panel__label">Reader</p>
+                    <h2>识别二维码</h2>
+                    <p>可以打开摄像头直接扫描，也可以从本地选择或拖放二维码图片。</p>
+                </div>
+
+                <div class="actions">
+                    <button class="sweep" onclick="sweep()">扫一扫</button>
+                    <button class="sweep sweep--file">
+                        <input type="file" id="file" onchange="upload()" accept="image/*" />从相册选择
+                    </button>
+                </div>
+                <p class="reader-status" id="readerStatus" aria-live="polite"></p>
+
+                <div class="reader-grid">
+                    <div class="imgurl" id="imgurl">
+                        <img id="imgPreview" />
+                        <svg class="imgurl-placeholder" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="200" height="200" rx="12" fill="#f0f2f5"/>
+                            <rect x="56" y="56" width="36" height="36" rx="4" stroke="#c0c5cf" stroke-width="3" fill="none"/>
+                            <rect x="64" y="64" width="20" height="20" rx="2" fill="#c0c5cf"/>
+                            <rect x="108" y="56" width="36" height="36" rx="4" stroke="#c0c5cf" stroke-width="3" fill="none"/>
+                            <rect x="116" y="64" width="20" height="20" rx="2" fill="#c0c5cf"/>
+                            <rect x="56" y="108" width="36" height="36" rx="4" stroke="#c0c5cf" stroke-width="3" fill="none"/>
+                            <rect x="64" y="116" width="20" height="20" rx="2" fill="#c0c5cf"/>
+                            <rect x="100" y="100" width="8" height="8" rx="1" fill="#c0c5cf"/>
+                            <rect x="116" y="100" width="8" height="8" rx="1" fill="#c0c5cf"/>
+                            <rect x="100" y="116" width="8" height="8" rx="1" fill="#c0c5cf"/>
+                            <rect x="132" y="116" width="8" height="8" rx="1" fill="#c0c5cf"/>
+                            <rect x="100" y="132" width="8" height="8" rx="1" fill="#c0c5cf"/>
+                            <rect x="116" y="132" width="8" height="8" rx="1" fill="#c0c5cf"/>
+                            <rect x="132" y="132" width="8" height="8" rx="1" fill="#c0c5cf"/>
+                        </svg>
+                    </div>
+                    <textarea class="result" id="result" cols="32" rows="6" placeholder="二维码识别结果会显示在这里!"></textarea>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <div class="scan-layer" id="scanLayer" aria-hidden="true">
+        <canvas class="canvas" id="canvas"></canvas>
+        <div class="scan-panel">
+            <div class="scan-tools">
+                <button type="button" class="scan-tool" id="torchToggle">开启闪光灯</button>
+                <button type="button" class="scan-tool" id="cameraSwitch">切换摄像头</button>
+            </div>
+            <div class="scan-frame">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <i></i>
+            </div>
+            <p id="scanStatus">请将二维码放入取景框内</p>
+            <button type="button" class="scan-close" id="scanClose">退出扫描</button>
+        </div>
+    </div>
+
+    <!-- 二维码生成 -->
+    <script src="./js/qrcode.min.js"></script>
+    <script>
+        const textInput = document.querySelector('#code');
+        const generateBtn = document.querySelector('#create');
+        const downloadBtn = document.querySelector('#download');
+
+        function encodeToByteString(str) {
+            const bytes = new TextEncoder().encode(str);
+            let result = '';
+            for (let i = 0; i < bytes.length; i++) {
+                result += String.fromCharCode(bytes[i]);
+            }
+            return result;
+        }
+
+        // 预设样式
+        const stylePresets = {
+            classic: {
+                dotsOptions: { type: "extra-rounded", color: "#000000", gradient: null },
+                cornersSquareOptions: { type: "extra-rounded", color: "#000000", gradient: null },
+                cornersDotOptions: { type: "", color: "#000000" },
+                backgroundOptions: { color: "#ffffff", gradient: null }
+            },
+            ocean: {
+                dotsOptions: { type: "rounded", color: "#1677ff", gradient: null },
+                cornersSquareOptions: { type: "square", color: "#0f5fd1", gradient: null },
+                cornersDotOptions: { type: "dot", color: "#0f5fd1" },
+                backgroundOptions: { color: "#ffffff", gradient: null }
+            },
+            rose: {
+                dotsOptions: { type: "diamond", color: "#e74c8b", gradient: null },
+                cornersSquareOptions: { type: "dot", color: "#c4156a", gradient: null },
+                cornersDotOptions: { type: "square", color: "#c4156a" },
+                backgroundOptions: { color: "#fff5f8", gradient: null }
+            },
+            forest: {
+                dotsOptions: { type: "square", color: "#27ae60", gradient: null },
+                cornersSquareOptions: { type: "extra-rounded", color: "#1e8449", gradient: null },
+                cornersDotOptions: { type: "dot", color: "#1e8449" },
+                backgroundOptions: { color: "#f0fff4", gradient: null }
+            },
+            dark: {
+                dotsOptions: { type: "rounded", color: "#e8e8e8", gradient: null },
+                cornersSquareOptions: { type: "dot", color: "#ffffff", gradient: null },
+                cornersDotOptions: { type: "square", color: "#ffffff" },
+                backgroundOptions: { color: "#1a1a2e", gradient: null }
+            },
+            sunset: {
+                dotsOptions: { type: "extra-rounded", color: "#f5a402", gradient: null },
+                cornersSquareOptions: { type: "square", color: "#d35400", gradient: null },
+                cornersDotOptions: { type: "dot", color: "#d35400" },
+                backgroundOptions: { color: "#fef9e7", gradient: null }
+            },
+            bluepurple: {
+                dotsOptions: {
+                    type: "extra-rounded",
+                    color: "#1677ff",
+                    gradient: {
+                        type: "linear",
+                        rotation: Math.PI / 4,
+                        colorStops: [
+                            { offset: 0, color: "#1677ff" },
+                            { offset: 1, color: "#722ed1" }
+                        ]
+                    }
+                },
+                cornersSquareOptions: {
+                    type: "extra-rounded",
+                    color: "#722ed1",
+                    gradient: {
+                        type: "linear",
+                        rotation: Math.PI / 4,
+                        colorStops: [
+                            { offset: 0, color: "#1677ff" },
+                            { offset: 1, color: "#722ed1" }
+                        ]
+                    }
+                },
+                cornersDotOptions: { type: "dot", color: "#722ed1" },
+                backgroundOptions: { color: "#f5f0ff" }
+            }
+        };
+
+        let currentPreset = 'classic';
+
+        const qrConfig = {
+            width: 300,
+            height: 300,
+            data: encodeToByteString(textInput.value),
+            qrOptions: {
+                typeNumber: 0,
+                errorCorrectionLevel: "Q",
+                mode: "Byte"
+            },
+            ...stylePresets.classic
+        };
+        qrConfig.dotsOptions = { ...qrConfig.dotsOptions, roundSize: true };
+
+        const qrCode = new QRCodeStyling(qrConfig);
+        qrCode.append(document.getElementById("qrcode"));
+
+        // 应用样式到二维码
+        async function applyStyle(styleOptions) {
+            const content = textInput.value.trim();
+            if (!content) return;
+            await qrCode.update({
+                data: encodeToByteString(content),
+                qrOptions: { typeNumber: 0, errorCorrectionLevel: "Q", mode: "Byte" },
+                ...styleOptions
+            });
+        }
+
+        // 同步自定义颜色控件
+        function syncCustomControls(styleOptions) {
+            document.querySelector('#dotColor').value = styleOptions.dotsOptions.color;
+            document.querySelector('#cornerColor').value = styleOptions.cornersSquareOptions.color;
+            document.querySelector('#bgColor').value = styleOptions.backgroundOptions.color;
+            document.querySelector('#dotShape').value = styleOptions.dotsOptions.type;
+        }
+
+        // 预设卡片点击
+        document.querySelectorAll('.style-card').forEach(card => {
+            card.addEventListener('click', () => {
+                document.querySelectorAll('.style-card').forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+                currentPreset = card.dataset.preset;
+                const preset = stylePresets[currentPreset];
+                syncCustomControls(preset);
+                applyStyle(preset);
+            });
+        });
+
+        // 自定义颜色实时更新
+        function handleCustomChange() {
+            const dotColor = document.querySelector('#dotColor').value;
+            const cornerColor = document.querySelector('#cornerColor').value;
+            const bgColor = document.querySelector('#bgColor').value;
+            const dotShape = document.querySelector('#dotShape').value;
+
+            // 取消预设高亮
+            document.querySelectorAll('.style-card').forEach(c => c.classList.remove('active'));
+            currentPreset = null;
+
+            const styleOptions = {
+                dotsOptions: { type: dotShape, color: dotColor, gradient: null },
+                cornersSquareOptions: { type: "extra-rounded", color: cornerColor, gradient: null },
+                cornersDotOptions: { type: "", color: cornerColor },
+                backgroundOptions: { color: bgColor, gradient: null }
+            };
+            applyStyle(styleOptions);
+        }
+
+        document.querySelector('#dotColor').addEventListener('input', handleCustomChange);
+        document.querySelector('#cornerColor').addEventListener('input', handleCustomChange);
+        document.querySelector('#bgColor').addEventListener('input', handleCustomChange);
+        document.querySelector('#dotShape').addEventListener('change', handleCustomChange);
+
+        // 生成
+        async function create() {
+            const content = textInput.value.trim();
+            if (!content) {
+                alert("请输入要生成二维码的内容!");
+                return;
+            }
+            const originalText = generateBtn.value;
+            generateBtn.disabled = true;
+            generateBtn.value = "生成中...";
+            try {
+                const activePreset = currentPreset ? stylePresets[currentPreset] : {
+                    dotsOptions: {
+                        type: document.querySelector('#dotShape').value,
+                        color: document.querySelector('#dotColor').value,
+                        gradient: null
+                    },
+                    cornersSquareOptions: { type: "extra-rounded", color: document.querySelector('#cornerColor').value, gradient: null },
+                    cornersDotOptions: { type: "", color: document.querySelector('#cornerColor').value },
+                    backgroundOptions: { color: document.querySelector('#bgColor').value, gradient: null }
+                };
+                await qrCode.update({
+                    data: encodeToByteString(content),
+                    qrOptions: { typeNumber: 0, errorCorrectionLevel: "Q", mode: "Byte" },
+                    ...activePreset
+                });
+            } catch (error) {
+                console.error("二维码生成失败:", error);
+                alert("生成失败，请重试");
+            } finally {
+                generateBtn.disabled = false;
+                generateBtn.value = originalText;
+            }
+        }
+
+        // 5. 优化后的下载函数
+        async function download() {
+            const content = textInput.value.trim();
+            if (!content) {
+                alert("暂无内容可下载");
+                return;
+            }
+
+            // 获取预览图 URL (可选，如果你需要 img 标签显示),  注意：getRawData 返回的是 Blob，需要转换为 URL
+            // const blob = await qrCode.getRawData('png');
+            // if (blob) {
+            //     URL.createObjectURL(blob);
+            // }
+
+            console.log("二维码生成成功");
+            // 使用更友好的文件名
+            qrCode.download({
+                name: `qrcode_${Date.now()}`,
+                extension: "png"
+            });
+        }
+
+        // 监听回车键生成（Ctrl+Enter 或 Shift+Enter）
+        textInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && (e.ctrlKey || e.shiftKey)) {
+                e.preventDefault();
+                create();
+            }
+        });
+
+        // textarea 自动高度
+        textInput.addEventListener('input', function () {
+            this.style.height = 'auto';
+            this.style.height = this.scrollHeight + 'px';
+        });
+        generateBtn.addEventListener('click', create);
+        downloadBtn.addEventListener('click', download);
+    </script>
+
+    <!-- 二维码识别 -->
+    <script src="./js/jimp.min.js"></script>
+    <script src="./js/jsqr.min.js"></script>
+    <script src="./js/base.js"></script>
+    <script>
+        const result = document.querySelector('#result');
+        const readerStatus = document.querySelector('#readerStatus');
+        const scanStatus = document.querySelector('#scanStatus');
+        const QrCode = new QrCodeRecognition({
+            sweepId: '#canvas',
+            uploadId: '#file',
+            layerId: '#scanLayer',
+            closeId: '#scanClose',
+            torchId: '#torchToggle',
+            switchId: '#cameraSwitch',
+            previewId: '#imgPreview',
+            status: function (text) {
+                readerStatus.textContent = text;
+                scanStatus.textContent = text || '请将二维码放入取景框内';
+            },
+            error: function (err) {
+                result.value = err;
+            },
+            seuccess: function (res) {
+                result.value = res.data;
+            }
+        });
+
+        function sweep() {
+            result.value = '';
+            QrCode.sweep();
+        };
+
+        function upload() {
+            result.value = '';
+            QrCode.upload();
+        };
+
+        // 拖放识别
+        (function initDropZone() {
+            const readerPanel = document.querySelector('aside.reader');
+            if (!readerPanel) return;
+
+            function isActive() {
+                return readerPanel.offsetParent !== null;
+            }
+
+            document.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'copy';
+                if (isActive() && readerPanel.contains(e.target)) {
+                    readerPanel.classList.add('drag-over');
+                }
+            });
+
+            document.addEventListener('dragleave', (e) => {
+                if (!readerPanel.contains(e.relatedTarget)) {
+                    readerPanel.classList.remove('drag-over');
+                }
+            });
+
+            document.addEventListener('drop', (e) => {
+                e.preventDefault();
+                readerPanel.classList.remove('drag-over');
+
+                if (!isActive()) return;
+                result.value = '';
+
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    const file = files[0];
+                    if (!file.type || !file.type.startsWith('image/')) {
+                        result.value = '请选择图片文件进行识别。';
+                        return;
+                    }
+                    const fReader = new FileReader();
+                    fReader.onload = (ev) => {
+                        QrCode.recognizeFromDataURL(ev.target.result, true);
+                    };
+                    fReader.readAsDataURL(file);
+                    return;
+                }
+
+                const url = e.dataTransfer.getData('text/uri-list')
+                    || e.dataTransfer.getData('text/plain');
+                if (url && /^https?:\/\//.test(url.trim())) {
+                    QrCode.recognizeFromImageURL(url.trim());
+                    return;
+                }
+
+                result.value = '未能识别拖放内容，请拖入图片文件或图片链接。';
+            });
+        }());
+
+        window.addEventListener('beforeunload', function () {
+            QrCode.destroy();
+        });
+    </script>
+
+    <!-- Demo页面切换交互 -->
+    <script>
+        const menu = [...document.querySelectorAll('nav')];
+        const aside = [...document.querySelectorAll('aside')];
+        menu.forEach((nav, n) => {
+            nav.onclick = () => {
+                aside.forEach((ele, a) => {
+                    ele.style.display = 'none';
+                    menu[a].classList.remove('active');
+                });
+                menu[n].classList.add('active');
+                aside[n].style.display = 'block';
+            }
+        });
+    </script>
+</body>
+
+</html>
